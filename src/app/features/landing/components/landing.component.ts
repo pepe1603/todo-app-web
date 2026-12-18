@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-landing',
@@ -16,7 +17,6 @@ import { RouterLink } from '@angular/router';
           </svg>
           <span>Todo App</span>
         </a>
-        <a class="btn btn-light" routerLink="/auth/login">Iniciar sesión</a>
       </header>
 
       <main>
@@ -26,7 +26,12 @@ import { RouterLink } from '@angular/router';
             Crea tus tareas, sigue su progreso paso a paso y no dejes que se te pase ninguna fecha límite.
           </p>
           <div class="cta">
-            <a class="btn btn-light btn-lg" routerLink="/auth/register">Crear cuenta</a>
+            @if (loggedIn) {
+              <a class="btn btn-light btn-lg" routerLink="/tasks">Ir a mis tareas</a>
+            } @else {
+              <a class="btn btn-light btn-lg" routerLink="/auth/login">Iniciar sesión</a>
+              <a class="btn btn-outline btn-lg" routerLink="/auth/register">Crear cuenta</a>
+            }
           </div>
         </section>
 
@@ -150,6 +155,15 @@ import { RouterLink } from '@angular/router';
       }
 
 
+      .btn-outline {
+        border-color: #fff;
+        color: #fff;
+      }
+
+      .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
       .features {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -183,4 +197,7 @@ import { RouterLink } from '@angular/router';
     `,
   ],
 })
-export class LandingComponent {}
+export class LandingComponent {
+  /** Sesión activa y sin caducar: se ofrece ir a las tareas en lugar de iniciar sesión o registrarse. */
+  protected readonly loggedIn = inject(AuthService).isAuthenticated();
+}

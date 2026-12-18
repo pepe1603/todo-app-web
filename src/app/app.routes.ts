@@ -40,7 +40,7 @@ export const routes: Routes = [
     component: SwaggerViewerComponent,
     canActivate: [AuthGuard],
   },
-  // Pantalla de bienvenida; si ya hay sesión, GuestGuard envía a /tasks.
-  { path: '', component: LandingComponent, canActivate: [GuestGuard], pathMatch: 'full' },
+  // Pantalla de bienvenida, visible con o sin sesión (muestra "Ir a mis tareas" si hay sesión activa).
+  { path: '', component: LandingComponent, pathMatch: 'full' },
   { path: '**', redirectTo: '' },
 ];
