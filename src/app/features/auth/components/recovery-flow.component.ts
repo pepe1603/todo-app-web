@@ -410,6 +410,7 @@ export class RecoveryFlowComponent implements OnInit, OnDestroy {
   step = 1;
   email = '';
   token = '';
+  resetToken = ''; // token de un solo uso que entrega verify-reset-code
   newPassword = '';
   confirmPassword = '';
   passwordError = '';
@@ -491,6 +492,7 @@ export class RecoveryFlowComponent implements OnInit, OnDestroy {
       next: (response: any) => {
         this.loading = false;
         if (response.success) {
+          this.resetToken = response.resetToken;
           this.step = 3;
           this.recoveryService.markOtpVerified();
           this.success = response.message || 'Código verificado';
@@ -563,7 +565,7 @@ export class RecoveryFlowComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
 
-    this.authService.resetPassword(this.email, this.newPassword).subscribe({
+    this.authService.resetPassword(this.resetToken, this.newPassword).subscribe({
       next: (response: any) => {
         this.loading = false;
         if (response.success) {

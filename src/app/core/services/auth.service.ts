@@ -87,7 +87,7 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/verify-reset-code`, { code });
   }
 
-  resetPassword(email: string, newPassword: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/reset-password`, { email, newPassword });
+  resetPassword(resetToken: string, newPassword: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/reset-password`, { resetToken, newPassword });
   }
 }
