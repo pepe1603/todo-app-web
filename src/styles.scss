@@ -1,1 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales: las pantallas ocupan todo el alto con su propio fondo. */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Con width: 100% y padding, sin esto los campos se salen de su contenedor. */
+input,
+select,
+textarea,
+button {
+  box-sizing: border-box;
+  font-family: inherit;
+}
