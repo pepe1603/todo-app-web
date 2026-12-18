@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { LandingComponent } from './features/landing/components/landing.component';
 import { LoginComponent } from './features/auth/components/login.component';
 import { RegisterComponent } from './features/auth/components/register.component';
 import { VerifyComponent } from './features/auth/components/verify.component';
@@ -39,6 +40,7 @@ export const routes: Routes = [
     component: SwaggerViewerComponent,
     canActivate: [AuthGuard],
   },
-  { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
-  { path: '**', redirectTo: 'auth/login' },
+  // Pantalla de bienvenida; si ya hay sesión, GuestGuard envía a /tasks.
+  { path: '', component: LandingComponent, canActivate: [GuestGuard], pathMatch: 'full' },
+  { path: '**', redirectTo: '' },
 ];
