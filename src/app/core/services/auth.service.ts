@@ -72,18 +72,39 @@ export class AuthService {
         .post(`${this.apiUrl}/logout`, {}, { headers: { Authorization: `Bearer ${token}` } })
         .subscribe({ error: () => {} });
     }
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userFullName');
+    this.clearSession();
   }
 
   getToken(): string | null {
     return localStorage.getItem('token');
   }
 
+  /** Hay sesión solo si existe un token y no ha caducado (lee `exp` del JWT; el servidor sigue siendo quien valida). */
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+    if (this.isTokenExpired(token)) {
+      this.clearSession();
+      return false;
+    }
+    return true;
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
+    } catch {
+      return true; // token ilegible: se trata como no válido
+    }
+  }
+
+  private clearSession(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userFullName');
   }
 
   forgotPassword(email: string): Observable<any> {
