@@ -1,7 +1,7 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, LoginRequest } from '../../../core/services/auth.service';
 
 @Component({
@@ -46,6 +46,7 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
         <p class="auth-link">¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a></p>
         <p class="auth-link"><a routerLink="/auth/recovery">¿Olvidaste tu contraseña?</a></p>
 
+        <div *ngIf="notice" class="notice-message" role="status">{{ notice }}</div>
         <div *ngIf="error" class="error-message" role="alert">{{ error }}</div>
 
         <div *ngIf="needsVerification" class="verification-help">
@@ -133,6 +134,15 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
         text-decoration: none;
       }
 
+      .notice-message {
+        margin-bottom: 1rem;
+        padding: 0.6rem 0.75rem;
+        background: #e8f0fe;
+        color: #1a3c8f;
+        border-radius: 5px;
+        text-align: center;
+      }
+
       .error-message {
         color: red;
         margin-top: 1rem;
@@ -168,17 +178,26 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
     `,
   ],
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
 
   email = '';
   password = '';
   loading = false;
   error = '';
+  notice = '';
   needsVerification = false;
   verificationEmail = '';
+
+  ngOnInit() {
+    // Llegamos aquí por un 401 o por cerrar sesión en otra pestaña.
+    if (this.route.snapshot.queryParams['reason'] === 'session') {
+      this.notice = 'Tu sesión se cerró o venció. Inicia sesión de nuevo.';
+    }
+  }
 
   onSubmit() {
     this.error = '';

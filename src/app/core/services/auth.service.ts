@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { clearStoredSession, getTokenExpiryMs } from './session-storage';
 
 export interface RegisterRequest {
   fullName: string;
@@ -72,7 +73,7 @@ export class AuthService {
         .post(`${this.apiUrl}/logout`, {}, { headers: { Authorization: `Bearer ${token}` } })
         .subscribe({ error: () => {} });
     }
-    this.clearSession();
+    clearStoredSession();
   }
 
   getToken(): string | null {
@@ -84,27 +85,15 @@ export class AuthService {
     const token = this.getToken();
     if (!token) return false;
     if (this.isTokenExpired(token)) {
-      this.clearSession();
+      clearStoredSession();
       return false;
     }
     return true;
   }
 
   private isTokenExpired(token: string): boolean {
-    try {
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(atob(base64));
-      return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
-    } catch {
-      return true; // token ilegible: se trata como no válido
-    }
-  }
-
-  private clearSession(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userFullName');
+    const expiryMs = getTokenExpiryMs(token);
+    return expiryMs === null || expiryMs <= Date.now();
   }
 
   forgotPassword(email: string): Observable<any> {

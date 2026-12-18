@@ -1,25 +1,35 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   HttpInterceptor,
   HttpRequest,
   HttpHandler,
-  HttpEvent
+  HttpEvent,
+  HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { Observable, catchError, throwError } from 'rxjs';
+import { clearStoredSession } from '../services/session-storage';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  
+  private router = inject(Router);
+
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = localStorage.getItem('token');
-    
-    if (token) {
-      const cloned = req.clone({
-        headers: req.headers.set('Authorization', `Bearer ${token}`)
-      });
-      return next.handle(cloned);
-    }
-    
-    return next.handle(req);
+    const authReq = token
+      ? req.clone({ headers: req.headers.set('Authorization', `Bearer ${token}`) })
+      : req;
+
+    return next.handle(authReq).pipe(
+      catchError((err) => {
+        // 401 en cualquier llamada de datos = la sesión ya no vale (cerrada en otra pestaña,
+        // vencida o revocada). Las rutas /api/auth/ se excluyen: allí un 401 es "credenciales incorrectas".
+        if (err instanceof HttpErrorResponse && err.status === 401 && !req.url.includes('/api/auth/')) {
+          clearStoredSession();
+          this.router.navigate(['/auth/login'], { queryParams: { reason: 'session' } });
+        }
+        return throwError(() => err);
+      }),
+    );
   }
 }

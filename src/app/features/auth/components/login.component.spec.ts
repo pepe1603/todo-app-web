@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
@@ -56,5 +56,21 @@ describe('LoginComponent', () => {
     );
     expect(component.needsVerification).toBe(true);
     expect(component.verificationEmail).toBe('ana@test.dev');
+  });
+
+  it('explains why the user came back to the login after a session ended', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: { reason: 'session' } } } },
+      ],
+    });
+    const c = TestBed.createComponent(LoginComponent).componentInstance;
+    c.ngOnInit();
+    expect(c.notice).toContain('sesión se cerró o venció');
   });
 });
