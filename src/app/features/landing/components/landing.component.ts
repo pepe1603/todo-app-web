@@ -26,8 +26,7 @@ import { RouterLink } from '@angular/router';
             Crea tus tareas, sigue su progreso paso a paso y no dejes que se te pase ninguna fecha límite.
           </p>
           <div class="cta">
-            <a class="btn btn-light btn-lg" routerLink="/auth/login">Iniciar sesión</a>
-            <a class="btn btn-outline btn-lg" routerLink="/auth/register">Crear cuenta</a>
+            <a class="btn btn-light btn-lg" routerLink="/auth/register">Crear cuenta</a>
           </div>
         </section>
 
@@ -150,14 +149,6 @@ import { RouterLink } from '@angular/router';
         color: #5a4bb0;
       }
 
-      .btn-outline {
-        border-color: #fff;
-        color: #fff;
-      }
-
-      .btn-outline:hover {
-        background: rgba(255, 255, 255, 0.15);
-      }
 
       .features {
         display: grid;

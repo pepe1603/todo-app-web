@@ -20,6 +20,6 @@ describe('LandingComponent', () => {
     const loginLinks = Array.from(el.querySelectorAll('a')).filter((a) =>
       a.textContent?.includes('Iniciar sesión'),
     );
-    expect(loginLinks.length).toBeGreaterThanOrEqual(1);
+    expect(loginLinks.length).toBe(1); // sin botón de login duplicado
   });
 });
