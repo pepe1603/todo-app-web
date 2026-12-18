@@ -80,6 +80,13 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  /** Pide un token nuevo con el actual (el interceptor añade el Bearer). El servidor revoca el anterior. */
+  refreshToken(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/refresh`, {}).pipe(
+      tap((response) => localStorage.setItem('token', response.token)),
+    );
+  }
+
   /** Hay sesión solo si existe un token y no ha caducado (lee `exp` del JWT; el servidor sigue siendo quien valida). */
   isAuthenticated(): boolean {
     const token = this.getToken();

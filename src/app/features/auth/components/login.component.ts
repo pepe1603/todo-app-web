@@ -194,8 +194,11 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     // Llegamos aquí por un 401 o por cerrar sesión en otra pestaña.
-    if (this.route.snapshot.queryParams['reason'] === 'session') {
+    const reason = this.route.snapshot.queryParams['reason'];
+    if (reason === 'session') {
       this.notice = 'Tu sesión se cerró o venció. Inicia sesión de nuevo.';
+    } else if (reason === 'max-session') {
+      this.notice = 'Alcanzaste la duración máxima de la sesión. Inicia sesión de nuevo.';
     }
   }
 

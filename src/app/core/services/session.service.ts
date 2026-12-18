@@ -1,19 +1,98 @@
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from './auth.service';
+import { clearStoredSession, getTokenExpiryMs } from './session-storage';
 
-/** Mantiene sincronizadas las pestañas: si en otra se cierra la sesión, esta vuelve al login. */
+/** Segundos antes del vencimiento a partir de los cuales se avisa con el modal. */
+export const WARNING_SECONDS = 120;
+
+/**
+ * Estado de la sesión: tiempo restante (se recalcula cada segundo desde el JWT guardado),
+ * renovación y cierre. También mantiene sincronizadas las pestañas.
+ */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private router = inject(Router);
+  private auth = inject(AuthService);
+
+  /** Segundos que le quedan al token, o null si no hay sesión. */
+  readonly remainingSeconds = signal<number | null>(null);
+  readonly loggedIn = computed(() => this.remainingSeconds() !== null);
+  readonly warning = computed(() => {
+    const remaining = this.remainingSeconds();
+    return remaining !== null && remaining <= WARNING_SECONDS;
+  });
+  readonly renewing = signal(false);
+  readonly renewError = signal('');
 
   constructor() {
-    // El evento `storage` solo se dispara en las OTRAS pestañas del mismo navegador.
+    // `storage` solo se dispara en las OTRAS pestañas: cierre de sesión o renovación hechos allí.
     window.addEventListener('storage', (event) => {
-      const tokenChanged = event.key === 'token' || event.key === null;
-      if (tokenChanged && !localStorage.getItem('token') && this.onProtectedPage()) {
-        this.router.navigate(['/auth/login'], { queryParams: { reason: 'session' } });
+      if (event.key !== 'token' && event.key !== null) return;
+      if (!localStorage.getItem('token')) {
+        this.remainingSeconds.set(null);
+        if (this.onProtectedPage()) this.goToLogin('session');
+      } else {
+        this.tick();
       }
     });
+
+    this.tick();
+    const id = setInterval(() => this.tick(), 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(id));
+  }
+
+  /** Renueva el token. Si el servidor lo rechaza (sesión máxima alcanzada, token revocado) vuelve al login. */
+  renew(): void {
+    if (this.renewing()) return;
+    this.renewing.set(true);
+    this.renewError.set('');
+    this.auth.refreshToken().subscribe({
+      next: () => {
+        this.renewing.set(false);
+        this.tick();
+      },
+      error: (err) => {
+        this.renewing.set(false);
+        if (err.status === 401) {
+          const maxReached = /duración máxima/i.test(err.error?.message ?? '');
+          this.endSession(maxReached ? 'max-session' : 'session');
+        } else {
+          this.renewError.set('No se pudo renovar la sesión. Inténtalo de nuevo.');
+        }
+      },
+    });
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.remainingSeconds.set(null);
+    this.router.navigate(['/auth/login']);
+  }
+
+  private tick(): void {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      this.remainingSeconds.set(null);
+      return;
+    }
+    const expiryMs = getTokenExpiryMs(token);
+    const remaining = expiryMs === null ? 0 : Math.max(0, Math.ceil((expiryMs - Date.now()) / 1000));
+    if (remaining === 0) {
+      this.endSession('session');
+      return;
+    }
+    this.remainingSeconds.set(remaining);
+  }
+
+  private endSession(reason: 'session' | 'max-session'): void {
+    clearStoredSession();
+    this.remainingSeconds.set(null);
+    if (this.onProtectedPage()) this.goToLogin(reason);
+  }
+
+  private goToLogin(reason: string): void {
+    this.router.navigate(['/auth/login'], { queryParams: { reason } });
   }
 
   private onProtectedPage(): boolean {

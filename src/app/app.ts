@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SessionService } from './core/services/session.service';
+import { SessionTimerComponent } from './features/session/components/session-timer.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, SessionTimerComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
