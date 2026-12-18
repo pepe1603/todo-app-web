@@ -46,7 +46,7 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
         <p class="auth-link">¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a></p>
         <p class="auth-link"><a routerLink="/auth/recovery">¿Olvidaste tu contraseña?</a></p>
 
-        <div *ngIf="error" class="error-message">{{ error }}</div>
+        <div *ngIf="error" class="error-message" role="alert">{{ error }}</div>
 
         <div *ngIf="needsVerification" class="verification-help">
           <p class="info-text">Tu cuenta no ha sido verificada.</p>
@@ -181,47 +181,61 @@ export class LoginComponent {
   verificationEmail = '';
 
   onSubmit() {
-    this.loading = true;
     this.error = '';
     this.needsVerification = false;
     this.verificationEmail = '';
 
-    const data: LoginRequest = {
-      email: this.email,
-      password: this.password,
-    };
+    const email = this.email.trim();
+    // Validación en el navegador: mensajes claros sin esperar al servidor.
+    if (!email) {
+      this.error = 'Ingresa tu email.';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.error = 'Ingresa un email válido, por ejemplo nombre@correo.com.';
+      return;
+    }
+    if (!this.password) {
+      this.error = 'Ingresa tu contraseña.';
+      return;
+    }
+
+    this.loading = true;
+    const data: LoginRequest = { email, password: this.password };
 
     this.authService.login(data).subscribe({
-      next: (response) => {
-        console.log('Login exitoso:', response);
+      next: () => {
         this.loading = false;
         this.cdr.detectChanges();
         this.router.navigate(['/tasks']);
       },
       error: (err: any) => {
         this.loading = false;
-        console.log('Error completo:', err);
-
-        if (err.status === 0) {
-          this.error = 'No se puede conectar al servidor';
-        } else if (err.status === 401) {
-          const message = err.error?.message || '';
-          if (message.includes('verifica') || message.includes('OTP')) {
-            this.error = message;
-            this.needsVerification = true;
-            this.verificationEmail = this.email;
-          } else {
-            this.error = 'Credenciales inválidas';
-          }
-        } else if (err.error?.message) {
-          this.error = err.error.message;
-        } else {
-          this.error = 'Error al iniciar sesión';
-        }
-
+        this.handleLoginError(err, email);
         this.cdr.detectChanges();
       },
     });
+  }
+
+  private handleLoginError(err: any, email: string) {
+    const serverMessage: string = err.error?.message || '';
+
+    if (err.status === 0) {
+      this.error = 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+    } else if (err.status === 401 && /verifica|OTP/i.test(serverMessage)) {
+      // Contraseña correcta pero cuenta sin verificar.
+      this.error = 'Tu cuenta aún no está verificada. Verifícala con el código que te enviamos por email.';
+      this.needsVerification = true;
+      this.verificationEmail = email;
+    } else if (err.status === 401) {
+      this.error = 'El email o la contraseña son incorrectos. Revisa tus datos e inténtalo de nuevo.';
+    } else if (err.status === 429) {
+      this.error = serverMessage || 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
+    } else if (err.status >= 500) {
+      this.error = 'El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.';
+    } else {
+      this.error = serverMessage || 'No se pudo iniciar sesión. Inténtalo de nuevo.';
+    }
   }
 
   resendOtp() {
