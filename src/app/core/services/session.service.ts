@@ -47,6 +47,7 @@ export class SessionService {
     if (this.renewing()) return;
     this.renewing.set(true);
     this.renewError.set('');
+    const usedToken = localStorage.getItem('token');
     this.auth.refreshToken().subscribe({
       next: () => {
         this.renewing.set(false);
@@ -54,7 +55,9 @@ export class SessionService {
       },
       error: (err) => {
         this.renewing.set(false);
-        if (err.status === 401) {
+        if (err.status === 401 && localStorage.getItem('token') !== usedToken) {
+          this.tick(); // otra pestaña ya renovó: se sigue con el token nuevo
+        } else if (err.status === 401) {
           const maxReached = /duración máxima|límite de renovaciones/i.test(err.error?.message ?? '');
           this.endSession(maxReached ? 'max-session' : 'session');
         } else {

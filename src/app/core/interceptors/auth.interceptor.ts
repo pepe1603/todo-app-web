@@ -24,7 +24,10 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((err) => {
         // 401 en cualquier llamada de datos = la sesión ya no vale (cerrada en otra pestaña,
         // vencida o revocada). Las rutas /api/auth/ se excluyen: allí un 401 es "credenciales incorrectas".
-        if (err instanceof HttpErrorResponse && err.status === 401 && !req.url.includes('/api/auth/')) {
+        // Si mientras tanto el token cambió (renovación en otra pestaña), el 401 es de un token ya
+        // sustituido: no se borra la sesión nueva.
+        const tokenUnchanged = localStorage.getItem('token') === token;
+        if (err instanceof HttpErrorResponse && err.status === 401 && !req.url.includes('/api/auth/') && tokenUnchanged) {
           clearStoredSession();
           this.router.navigate(['/auth/login'], { queryParams: { reason: 'session' } });
         }

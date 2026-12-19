@@ -61,4 +61,16 @@ describe('AuthInterceptor', () => {
 
     expect(router.url).toBe('/tasks');
   });
+
+  it('keeps the session when the 401 belongs to a token already replaced by a renewal', async () => {
+    localStorage.setItem('token', 'old');
+    http.get('/api/tasks').subscribe({ error: () => {} });
+    const req = ctrl.expectOne('/api/tasks');
+    localStorage.setItem('token', 'new'); // otra pestaña renovó mientras la petición estaba en vuelo
+    req.flush({}, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((r) => setTimeout(r));
+
+    expect(localStorage.getItem('token')).toBe('new');
+    expect(router.url).toBe('/tasks');
+  });
 });
