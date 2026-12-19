@@ -47,7 +47,8 @@ export class AuthService {
   }
 
   verifyOtp(data: VerifyOtpRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/verify`, data);
+    // Verificar la cuenta ya inicia sesión: el servidor devuelve el JWT.
+    return this.http.post<AuthResponse>(`${this.apiUrl}/verify`, data).pipe(tap((r) => this.saveSession(r)));
   }
 
   resendOtp(email: string): Observable<string> {
@@ -56,13 +57,15 @@ export class AuthService {
 
   login(data: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, data).pipe(
-      tap((response) => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('userId', response.userId.toString());
-        localStorage.setItem('userEmail', response.email);
-        localStorage.setItem('userFullName', response.fullName);
-      }),
+      tap((response) => this.saveSession(response)),
     );
+  }
+
+  private saveSession(response: AuthResponse): void {
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('userId', response.userId.toString());
+    localStorage.setItem('userEmail', response.email);
+    localStorage.setItem('userFullName', response.fullName);
   }
 
   logout(): void {

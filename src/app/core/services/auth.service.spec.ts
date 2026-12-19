@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthService } from './auth.service';
 
 const fakeJwt = (payload: object) => `h.${btoa(JSON.stringify(payload)).replace(/=/g, '')}.s`;
@@ -37,5 +37,25 @@ describe('AuthService.isAuthenticated', () => {
   it('is false for an unreadable token', () => {
     localStorage.setItem('token', 'basura');
     expect(service.isAuthenticated()).toBe(false);
+  });
+});
+
+describe('AuthService.verifyOtp', () => {
+  it('stores the session returned by the server, so a new account is signed in', () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
+    const token = fakeJwt({ exp: inSeconds(600) });
+
+    service.verifyOtp({ email: 'ana@test.dev', otp: '123456' }).subscribe();
+    http.expectOne((r) => r.url.endsWith('/api/auth/verify')).flush({
+      token, type: 'Bearer', userId: 7, email: 'ana@test.dev', fullName: 'Ana',
+    });
+
+    expect(localStorage.getItem('token')).toBe(token);
+    expect(service.isAuthenticated()).toBe(true);
+    expect(localStorage.getItem('userId')).toBe('7');
+    localStorage.clear();
   });
 });
