@@ -10,6 +10,7 @@ import {
   UpdateTaskRequest,
 } from '../../../core/services/task.service';
 import { TaskStats } from '../models/task-stats';
+import { SessionService } from '../../../core/services/session.service';
 
 @Component({
   selector: 'app-tasks',
@@ -957,6 +958,7 @@ export class TasksComponent implements OnInit {
 
   private taskService = inject(TaskService);
   private cdr = inject(ChangeDetectorRef);
+  private session = inject(SessionService);
 
   tasks: Task[] = [];
   stats: TaskStats | null = null;
@@ -1183,8 +1185,7 @@ export class TasksComponent implements OnInit {
   }
 
   logout() {
-    localStorage.removeItem('token');
-    window.location.href = '/auth/login';
+    this.session.logout(); // revoca el JWT en el servidor, limpia la sesión y vuelve al login
   }
 
   formatDate(dateStr: string): string {

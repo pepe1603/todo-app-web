@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SessionService } from './session.service';
 
@@ -18,6 +20,8 @@ describe('SessionService (cross-tab logout)', () => {
           { path: 'auth/login', component: Dummy },
           { path: '', component: Dummy },
         ]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
     router = TestBed.inject(Router);
@@ -41,5 +45,19 @@ describe('SessionService (cross-tab logout)', () => {
     otherTabRemovedToken();
     await new Promise((r) => setTimeout(r));
     expect(router.url).toBe('/');
+  });
+
+  it('logout revokes the token on the server, clears the session and goes to the login', async () => {
+    localStorage.setItem('token', 'abc');
+    await router.navigateByUrl('/tasks');
+    TestBed.inject(SessionService).logout();
+
+    const req = TestBed.inject(HttpTestingController).expectOne((r) => r.url.endsWith('/api/auth/logout'));
+    expect(req.request.headers.get('Authorization')).toBe('Bearer abc');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((r) => setTimeout(r));
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(router.url).toBe('/auth/login');
   });
 });
