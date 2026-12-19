@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
+import { ICONS } from '../../../shared/icons';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,7 +10,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 @Component({
   selector: 'app-recovery-flow',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
   template: `
     <div class="auth-container">
       <div class="auth-card">
@@ -36,7 +38,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
         <!-- Step 1: Email -->
         <div *ngIf="step === 1" class="step-content">
-          <h2>🔐 Recuperar Contraseña</h2>
+          <h2><lucide-angular [img]="icons.Lock" [size]="22"></lucide-angular> Recuperar Contraseña</h2>
           <p class="info-message">
             Ingresa tu email registrado para recibir un código de verificación.
           </p>
@@ -62,7 +64,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
         <!-- Step 2: OTP Verification -->
         <div *ngIf="step === 2" class="step-content">
-          <h2>📧 Verificar Código</h2>
+          <h2><lucide-angular [img]="icons.Mail" [size]="22"></lucide-angular> Verificar Código</h2>
           <p class="info-message">
             Ingresa el código de 8 caracteres enviado a <strong>{{ email }}</strong>
           </p>
@@ -112,7 +114,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
         <!-- Step 3: New Password -->
         <div *ngIf="step === 3" class="step-content">
-          <h2>🔑 Nueva Contraseña</h2>
+          <h2><lucide-angular [img]="icons.KeyRound" [size]="22"></lucide-angular> Nueva Contraseña</h2>
           <p class="info-message">Código verificado. Ingresa tu nueva contraseña.</p>
 
           <form (ngSubmit)="resetPassword()">
@@ -153,7 +155,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
         <!-- Step 4: Success -->
         <div *ngIf="step === 4" class="step-content">
-          <div class="success-icon">✅</div>
+          <div class="success-icon"><lucide-angular [img]="icons.CircleCheck" [size]="56"></lucide-angular></div>
           <h2>¡Contraseña Restablecida!</h2>
           <p class="success-text">Tu contraseña ha sido actualizada correctamente.</p>
           <p class="redirect-timer">
@@ -167,7 +169,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
         <div *ngIf="success && step !== 4" class="success-message">{{ success }}</div>
 
         <p *ngIf="step < 4" class="auth-link">
-          <a routerLink="/auth/login">← Volver a Iniciar Sesión</a>
+          <a routerLink="/auth/login"><lucide-angular [img]="icons.ArrowLeft" [size]="16"></lucide-angular> Volver a Iniciar Sesión</a>
         </p>
       </div>
     </div>
@@ -402,6 +404,8 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
   ],
 })
 export class RecoveryFlowComponent implements OnInit, OnDestroy {
+  protected readonly icons = ICONS;
+
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);

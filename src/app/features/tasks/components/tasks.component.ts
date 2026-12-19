@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
+import { ICONS } from '../../../shared/icons';
 import { FormsModule } from '@angular/forms';
 import {
   TaskService,
@@ -12,49 +14,49 @@ import { TaskStats } from '../models/task-stats';
 @Component({
   selector: 'app-tasks',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
     <div class="tasks-container">
       <header class="app-header">
         <div class="header-left">
-          <h1>📋 Mis Tareas</h1>
+          <h1><lucide-angular [img]="icons.ClipboardList" [size]="28"></lucide-angular> Mis Tareas</h1>
         </div>
-        <button (click)="logout()" class="btn-logout"><span>🚪</span> Cerrar Sesión</button>
+        <button (click)="logout()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar Sesión</button>
       </header>
 
       <div *ngIf="stats" class="stats-section">
         <div class="stats-header">
-          <h2>📊 Resumen de Tareas</h2>
+          <h2><lucide-angular [img]="icons.ChartColumn" [size]="22"></lucide-angular> Resumen de Tareas</h2>
           <span class="completion-badge">{{ stats.completionRate }}% completado</span>
         </div>
         <div class="stats-grid">
           <div class="stat-card total">
-            <span class="stat-icon">📁</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.Folder" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.total }}</span>
             <span class="stat-label">Total</span>
           </div>
           <div class="stat-card pending">
-            <span class="stat-icon">⏳</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.Clock" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.pending }}</span>
             <span class="stat-label">Pendientes</span>
           </div>
           <div class="stat-card in-progress">
-            <span class="stat-icon">🔄</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.RefreshCw" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.inProgress }}</span>
             <span class="stat-label">En Progreso</span>
           </div>
           <div class="stat-card completed">
-            <span class="stat-icon">✅</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.CircleCheck" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.completed }}</span>
             <span class="stat-label">Completadas</span>
           </div>
           <div class="stat-card cancelled">
-            <span class="stat-icon">❌</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.CircleX" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.cancelled }}</span>
             <span class="stat-label">Canceladas</span>
           </div>
           <div class="stat-card overdue" *ngIf="stats.overdue > 0">
-            <span class="stat-icon">⚠️</span>
+            <span class="stat-icon"><lucide-angular [img]="icons.TriangleAlert" [size]="26"></lucide-angular></span>
             <span class="stat-value">{{ stats.overdue }}</span>
             <span class="stat-label">Vencidas</span>
           </div>
@@ -68,7 +70,7 @@ import { TaskStats } from '../models/task-stats';
 
       <div class="controls-section">
         <div class="filters-section">
-          <span class="filter-label">🔍 Filtrar:</span>
+          <span class="filter-label"><lucide-angular [img]="icons.Search" [size]="16"></lucide-angular> Filtrar:</span>
           <div class="filter-buttons">
             <button
               type="button"
@@ -113,19 +115,19 @@ import { TaskStats } from '../models/task-stats';
           </div>
         </div>
         <button *ngIf="!showCreateForm" (click)="showCreateForm = true" class="btn-create">
-          ➕ Nueva Tarea
+          <lucide-angular [img]="icons.Plus" [size]="18"></lucide-angular> Nueva Tarea
         </button>
       </div>
 
       <div *ngIf="showCreateForm" class="form-card create-form">
         <div class="form-header">
-          <h3>✨ Crear Nueva Tarea</h3>
-          <button (click)="cancelCreate()" class="btn-close">✕</button>
+          <h3><lucide-angular [img]="icons.Sparkles" [size]="20"></lucide-angular> Crear Nueva Tarea</h3>
+          <button (click)="cancelCreate()" class="btn-close" aria-label="Cerrar"><lucide-angular [img]="icons.X" [size]="18"></lucide-angular></button>
         </div>
         <form (ngSubmit)="createTask()">
           <div class="form-row">
             <div class="form-group">
-              <label for="title">📝 Título</label>
+              <label for="title"><lucide-angular [img]="icons.Type" [size]="16"></lucide-angular> Título</label>
               <input
                 type="text"
                 id="title"
@@ -139,7 +141,7 @@ import { TaskStats } from '../models/task-stats';
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="description">📋 Descripción</label>
+              <label for="description"><lucide-angular [img]="icons.FileText" [size]="16"></lucide-angular> Descripción</label>
               <textarea
                 id="description"
                 [(ngModel)]="newTask.description"
@@ -152,7 +154,7 @@ import { TaskStats } from '../models/task-stats';
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="dueDate">📅 Fecha límite</label>
+              <label for="dueDate"><lucide-angular [img]="icons.Calendar" [size]="16"></lucide-angular> Fecha límite</label>
               <input
                 type="datetime-local"
                 id="dueDate"
@@ -165,7 +167,7 @@ import { TaskStats } from '../models/task-stats';
           <div *ngIf="createError" class="form-error">{{ createError }}</div>
           <div class="form-actions">
             <button type="submit" [disabled]="creating" class="btn-primary">
-              {{ creating ? '⏳ Creando...' : '✅ Crear Tarea' }}
+              @if (creating) {<lucide-angular [img]="icons.Loader" [size]="16" class="spin"></lucide-angular> Creando...} @else {<lucide-angular [img]="icons.Check" [size]="16"></lucide-angular> Crear Tarea}
             </button>
             <button type="button" (click)="cancelCreate()" class="btn-secondary">Cancelar</button>
           </div>
@@ -188,25 +190,25 @@ import { TaskStats } from '../models/task-stats';
         >
           <div *ngIf="editingTaskId === task.id" class="edit-form">
             <div class="form-header">
-              <h3>✏️ Editar Tarea</h3>
-              <button (click)="cancelEdit()" class="btn-close">✕</button>
+              <h3><lucide-angular [img]="icons.Pencil" [size]="20"></lucide-angular> Editar Tarea</h3>
+              <button (click)="cancelEdit()" class="btn-close" aria-label="Cerrar"><lucide-angular [img]="icons.X" [size]="18"></lucide-angular></button>
             </div>
             <div class="form-group">
-              <label>📝 Título</label>
+              <label><lucide-angular [img]="icons.Type" [size]="16"></lucide-angular> Título</label>
               <input type="text" [(ngModel)]="editTask.title" class="form-input" />
             </div>
             <div class="form-group">
-              <label>📋 Descripción</label>
+              <label><lucide-angular [img]="icons.FileText" [size]="16"></lucide-angular> Descripción</label>
               <textarea [(ngModel)]="editTask.description" rows="2" class="form-input"></textarea>
             </div>
             <div class="form-group">
-              <label>📅 Fecha límite</label>
+              <label><lucide-angular [img]="icons.Calendar" [size]="16"></lucide-angular> Fecha límite</label>
               <input type="datetime-local" [(ngModel)]="editTask.dueDate" class="form-input" />
             </div>
             <div *ngIf="editError" class="form-error">{{ editError }}</div>
             <div class="form-actions">
               <button (click)="saveEdit(task.id)" [disabled]="saving" class="btn-primary">
-                {{ saving ? '⏳' : '✅' }} Guardar
+                @if (saving) {<lucide-angular [img]="icons.Loader" [size]="16" class="spin"></lucide-angular>} @else {<lucide-angular [img]="icons.Check" [size]="16"></lucide-angular>} Guardar
               </button>
               <button (click)="cancelEdit()" class="btn-secondary">Cancelar</button>
             </div>
@@ -221,7 +223,7 @@ import { TaskStats } from '../models/task-stats';
                 <h3 class="task-title">{{ task.title }}</h3>
               </div>
               <div class="task-actions-header">
-                <button (click)="startEdit(task)" class="btn-icon" title="Editar">✏️</button>
+                <button (click)="startEdit(task)" class="btn-icon" title="Editar" aria-label="Editar tarea"><lucide-angular [img]="icons.Pencil" [size]="16"></lucide-angular></button>
               </div>
             </div>
 
@@ -229,7 +231,7 @@ import { TaskStats } from '../models/task-stats';
 
             <div class="task-meta">
               <span *ngIf="task.dueDate" class="meta-item" [class.overdue]="isOverdue(task)">
-                📅 {{ formatDate(task.dueDate) }}
+                <lucide-angular [img]="icons.Calendar" [size]="14"></lucide-angular> {{ formatDate(task.dueDate) }}
                 <span *ngIf="isOverdue(task)" class="overdue-badge">Vencida</span>
                 <span *ngIf="!isOverdue(task) && getDaysRemaining(task) > 0" class="days-badge"
                   >{{ getDaysRemaining(task) }} días</span
@@ -243,60 +245,61 @@ import { TaskStats } from '../models/task-stats';
                 (click)="changeStatus(task.id, 'IN_PROGRESS')"
                 class="btn-action btn-start"
               >
-                ▶ Iniciar
+                <lucide-angular [img]="icons.Play" [size]="16"></lucide-angular> Iniciar
               </button>
               <button
                 *ngIf="task.status === 'PENDING' || task.status === 'IN_PROGRESS'"
                 (click)="changeStatus(task.id, 'COMPLETED')"
                 class="btn-action btn-complete"
               >
-                ✓ Completar
+                <lucide-angular [img]="icons.Check" [size]="16"></lucide-angular> Completar
               </button>
               <button
                 *ngIf="task.status === 'PENDING' || task.status === 'IN_PROGRESS'"
                 (click)="changeStatus(task.id, 'CANCELLED')"
                 class="btn-action btn-cancel-action"
               >
-                ✕ Cancelar
+                <lucide-angular [img]="icons.X" [size]="16"></lucide-angular> Cancelar
               </button>
               <button
                 *ngIf="task.status === 'CANCELLED'"
                 (click)="changeStatus(task.id, 'PENDING')"
                 class="btn-action btn-reopen"
               >
-                ↻ Reabrir
+                <lucide-angular [img]="icons.RotateCcw" [size]="16"></lucide-angular> Reabrir
               </button>
               <button
                 (click)="confirmDelete(task.id, task.title)"
                 class="btn-action btn-delete"
                 title="Eliminar"
+                aria-label="Eliminar tarea"
               >
-                🗑️
+                <lucide-angular [img]="icons.Trash2" [size]="16"></lucide-angular>
               </button>
             </div>
 
             <button (click)="toggleDetails(task.id)" class="btn-details">
-              {{ expandedTaskId === task.id ? '▲ Ocultar detalles' : '▼ Ver más detalles' }}
+              @if (expandedTaskId === task.id) {<lucide-angular [img]="icons.ChevronUp" [size]="14"></lucide-angular> Ocultar detalles} @else {<lucide-angular [img]="icons.ChevronDown" [size]="14"></lucide-angular> Ver más detalles}
             </button>
 
             <div *ngIf="expandedTaskId === task.id" class="task-details">
               <div class="detail-grid">
                 <div class="detail-item">
-                  <span class="detail-label">📅 Creado</span>
+                  <span class="detail-label"><lucide-angular [img]="icons.Calendar" [size]="14"></lucide-angular> Creado</span>
                   <span class="detail-value">{{ formatDate(task.createdAt) }}</span>
                 </div>
                 <div *ngIf="task.completedAt" class="detail-item">
-                  <span class="detail-label">✅ Completado</span>
+                  <span class="detail-label"><lucide-angular [img]="icons.CalendarCheck" [size]="14"></lucide-angular> Completado</span>
                   <span class="detail-value">{{ formatDate(task.completedAt) }}</span>
                 </div>
                 <div *ngIf="task.dueDate" class="detail-item">
-                  <span class="detail-label">⏰ Fecha límite</span>
+                  <span class="detail-label"><lucide-angular [img]="icons.AlarmClock" [size]="14"></lucide-angular> Fecha límite</span>
                   <span class="detail-value" [class.overdue]="isOverdue(task)">{{
                     formatDate(task.dueDate)
                   }}</span>
                 </div>
                 <div class="detail-item">
-                  <span class="detail-label">📊 Estado</span>
+                  <span class="detail-label"><lucide-angular [img]="icons.ChartColumn" [size]="14"></lucide-angular> Estado</span>
                   <span class="detail-value">{{ getStatusLabel(task.status) }}</span>
                 </div>
               </div>
@@ -305,7 +308,7 @@ import { TaskStats } from '../models/task-stats';
         </div>
 
         <div *ngIf="filteredTasks.length === 0 && !loading" class="empty-state">
-          <div class="empty-icon">📭</div>
+          <div class="empty-icon"><lucide-angular [img]="icons.Inbox" [size]="56"></lucide-angular></div>
           <h3>No hay tareas</h3>
           <p>¡Crea una nueva tarea para comenzar!</p>
         </div>
@@ -313,13 +316,13 @@ import { TaskStats } from '../models/task-stats';
 
       <div *ngIf="showDeleteConfirm" class="modal-overlay">
         <div class="modal-content">
-          <div class="modal-icon">🗑️</div>
+          <div class="modal-icon"><lucide-angular [img]="icons.Trash2" [size]="40"></lucide-angular></div>
           <h3>Confirmar eliminación</h3>
           <p>
             ¿Estás seguro de eliminar "<strong>{{ deleteTaskTitle }}</strong
             >"?
           </p>
-          <p class="warning">⚠️ Esta acción no se puede deshacer.</p>
+          <p class="warning"><lucide-angular [img]="icons.TriangleAlert" [size]="16"></lucide-angular> Esta acción no se puede deshacer.</p>
           <div class="modal-actions">
             <button (click)="deleteTask()" class="btn-danger">Eliminar</button>
             <button (click)="cancelDelete()" class="btn-cancel-modal">Cancelar</button>
@@ -421,7 +424,8 @@ import { TaskStats } from '../models/task-stats';
         transform: translateY(-2px);
       }
       .stat-card .stat-icon {
-        display: block;
+        display: flex;
+        justify-content: center;
         font-size: 1.5rem;
         margin-bottom: 0.25rem;
       }
@@ -949,6 +953,8 @@ import { TaskStats } from '../models/task-stats';
   ],
 })
 export class TasksComponent implements OnInit {
+  protected readonly icons = ICONS;
+
   private taskService = inject(TaskService);
   private cdr = inject(ChangeDetectorRef);
 

@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
+import { ICONS } from '../../../shared/icons';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,7 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
     <div class="verify-container">
       <div class="verify-card">
@@ -78,7 +80,7 @@ import { AuthService } from '../../../core/services/auth.service';
         <div *ngIf="success" class="success-message">{{ success }}</div>
 
         <p class="auth-link">
-          <a routerLink="/auth/login">← Volver a Iniciar Sesión</a>
+          <a routerLink="/auth/login"><lucide-angular [img]="icons.ArrowLeft" [size]="16"></lucide-angular> Volver a Iniciar Sesión</a>
         </p>
       </div>
     </div>
@@ -202,6 +204,8 @@ import { AuthService } from '../../../core/services/auth.service';
   ],
 })
 export class VerifyComponent implements OnInit, OnDestroy {
+  protected readonly icons = ICONS;
+
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);

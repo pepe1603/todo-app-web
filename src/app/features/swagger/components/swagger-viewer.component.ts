@@ -1,17 +1,19 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
+import { ICONS } from '../../../shared/icons';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-swagger-viewer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LucideAngularModule],
   template: `
     <div class="swagger-container">
       <div class="swagger-header">
-        <h2>📚 Documentación API - Swagger</h2>
-        <button class="btn-refresh" (click)="refresh()">🔄 Refresh</button>
+        <h2><lucide-angular [img]="icons.BookOpen" [size]="22"></lucide-angular> Documentación API - Swagger</h2>
+        <button class="btn-refresh" (click)="refresh()"><lucide-angular [img]="icons.RefreshCw" [size]="16"></lucide-angular> Refresh</button>
       </div>
       <iframe [src]="swaggerUrl" class="swagger-iframe" frameborder="0" allowfullscreen> </iframe>
     </div>
@@ -57,6 +59,8 @@ import { environment } from '../../../../environments/environment';
   ],
 })
 export class SwaggerViewerComponent implements OnInit {
+  protected readonly icons = ICONS;
+
   private sanitizer = inject(DomSanitizer);
 
   swaggerUrl!: SafeResourceUrl;

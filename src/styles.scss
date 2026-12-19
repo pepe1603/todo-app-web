@@ -12,3 +12,25 @@ button {
   box-sizing: border-box;
   font-family: inherit;
 }
+
+/* Iconos Lucide: alineados con el texto y heredan su color. */
+lucide-angular {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
