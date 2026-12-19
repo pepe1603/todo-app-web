@@ -55,4 +55,16 @@ describe('SessionTimerComponent', () => {
     expect(localStorage.getItem('token')).toBe(newToken);
     expect(el.querySelector('[role="alertdialog"]')).toBeNull();
   });
+
+  it('when the server says the renewal limit was reached, ends the session with a notice', async () => {
+    const { el, http } = await render(90);
+    (el.querySelector('.actions .primary') as HTMLButtonElement).click();
+
+    http.expectOne((r) => r.url.endsWith('/api/auth/refresh')).flush(
+      { message: 'La sesión alcanzó su límite de renovaciones. Inicia sesión de nuevo.' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    expect(localStorage.getItem('token')).toBeNull();
+  });
 });

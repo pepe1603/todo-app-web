@@ -55,7 +55,7 @@ export class SessionService {
       error: (err) => {
         this.renewing.set(false);
         if (err.status === 401) {
-          const maxReached = /duración máxima/i.test(err.error?.message ?? '');
+          const maxReached = /duración máxima|límite de renovaciones/i.test(err.error?.message ?? '');
           this.endSession(maxReached ? 'max-session' : 'session');
         } else {
           this.renewError.set('No se pudo renovar la sesión. Inténtalo de nuevo.');

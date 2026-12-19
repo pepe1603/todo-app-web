@@ -198,7 +198,7 @@ export class LoginComponent implements OnInit {
     if (reason === 'session') {
       this.notice = 'Tu sesión se cerró o venció. Inicia sesión de nuevo.';
     } else if (reason === 'max-session') {
-      this.notice = 'Alcanzaste la duración máxima de la sesión. Inicia sesión de nuevo.';
+      this.notice = 'Tu sesión alcanzó su límite (duración o renovaciones). Inicia sesión de nuevo.';
     }
   }
 
