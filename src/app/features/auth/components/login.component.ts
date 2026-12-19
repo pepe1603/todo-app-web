@@ -110,7 +110,7 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
       .btn-primary {
         width: 100%;
         padding: 0.75rem;
-        background: #667eea;
+        background: #5a67d8;
         color: white;
         border: none;
         border-radius: 5px;
@@ -144,7 +144,7 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
       }
 
       .error-message {
-        color: red;
+        color: #b00020;
         margin-top: 1rem;
         padding: 0.5rem;
         background: #fee;
@@ -229,7 +229,7 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.loading = false;
         this.cdr.detectChanges();
-        this.router.navigate(['/tasks']);
+        this.router.navigateByUrl(this.safeReturnUrl());
       },
       error: (err: any) => {
         this.loading = false;
@@ -237,6 +237,13 @@ export class LoginComponent implements OnInit {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  // Solo rutas internas: evita open redirect (//host, /\\host, esquemas).
+  private safeReturnUrl(): string {
+    const url = this.route.snapshot.queryParams['returnUrl'];
+    const ok = typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\') && !url.includes('://');
+    return ok ? url : '/tasks';
   }
 
   private handleLoginError(err: any, email: string) {

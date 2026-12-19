@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
@@ -72,5 +72,44 @@ describe('LoginComponent', () => {
     const c = TestBed.createComponent(LoginComponent).componentInstance;
     c.ngOnInit();
     expect(c.notice).toContain('sesión se cerró o venció');
+  });
+
+  describe('returnUrl after login', () => {
+    const loginWith = (queryParams: Record<string, string>) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [LoginComponent],
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { snapshot: { queryParams } } },
+        ],
+      });
+      const c = TestBed.createComponent(LoginComponent).componentInstance;
+      const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      c.email = 'ana@test.dev';
+      c.password = 'buena';
+      c.onSubmit();
+      TestBed.inject(HttpTestingController)
+        .expectOne((r) => r.url.endsWith('/login'))
+        .flush({ token: 't', type: 'Bearer', userId: 1, email: 'ana@test.dev', fullName: 'Ana' });
+      return nav;
+    };
+
+    it('goes to a valid internal returnUrl', () => {
+      expect(loginWith({ returnUrl: '/tasks' })).toHaveBeenCalledWith('/tasks');
+      expect(loginWith({ returnUrl: '/tasks?x=1' })).toHaveBeenCalledWith('/tasks?x=1');
+    });
+
+    it('ignores external or protocol-relative returnUrl', () => {
+      expect(loginWith({ returnUrl: '//evil.com' })).toHaveBeenCalledWith('/tasks');
+      expect(loginWith({ returnUrl: 'https://evil.com' })).toHaveBeenCalledWith('/tasks');
+      expect(loginWith({ returnUrl: '/\\evil.com' })).toHaveBeenCalledWith('/tasks');
+    });
+
+    it('defaults to /tasks when absent', () => {
+      expect(loginWith({})).toHaveBeenCalledWith('/tasks');
+    });
   });
 });
