@@ -17,7 +17,8 @@ import { SessionService } from '../../../core/services/session.service';
       @if (session.warning()) {
         <div class="overlay">
           <div class="dialog" role="alertdialog" aria-modal="true"
-               aria-labelledby="session-title" aria-describedby="session-desc">
+               aria-labelledby="session-title" aria-describedby="session-desc"
+               (keydown)="trapFocus($event)">
             <h2 id="session-title">Tu sesión está por vencer</h2>
             <p id="session-desc">
               Se cerrará automáticamente en <strong>{{ time() }}</strong>. ¿Quieres seguir conectado?
@@ -68,7 +69,7 @@ import { SessionService } from '../../../core/services/session.service';
         border: 0;
         border-radius: 999px;
         padding: 0.3rem 0.75rem;
-        background: #667eea;
+        background: #5a67d8;
         color: #fff;
         font-weight: 600;
         cursor: pointer;
@@ -132,11 +133,11 @@ import { SessionService } from '../../../core/services/session.service';
         border-radius: 8px;
         font-weight: 600;
         cursor: pointer;
-        border: 2px solid #667eea;
+        border: 2px solid #5a67d8;
       }
 
       .primary {
-        background: #667eea;
+        background: #5a67d8;
         color: #fff;
       }
 
@@ -154,6 +155,18 @@ export class SessionTimerComponent {
   constructor() {
     // Al abrirse el modal el foco va al botón principal (accesible con teclado).
     effect(() => this.renewBtn()?.nativeElement.focus());
+  }
+
+  // Tab/Shift+Tab ciclan dentro del diálogo; sin Escape a propósito (cerrar sin decidir deja la sesión por caducar).
+  protected trapFocus(e: KeyboardEvent): void {
+    if (e.key !== 'Tab') return;
+    const btns = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+    if (!btns.length) return;
+    const edge = e.shiftKey ? btns[0] : btns[btns.length - 1];
+    if (document.activeElement === edge) {
+      e.preventDefault();
+      (e.shiftKey ? btns[btns.length - 1] : btns[0]).focus();
+    }
   }
 
   protected time(): string {

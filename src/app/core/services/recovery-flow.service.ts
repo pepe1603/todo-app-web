@@ -47,16 +47,6 @@ export class RecoveryFlowService {
     this.state.update((s) => ({ ...s, attempts: 0, lockoutUntil: null }));
   }
 
-  isLocked(): boolean {
-    const state = this.state();
-    if (!state.lockoutUntil) return false;
-    if (Date.now() > state.lockoutUntil) {
-      this.resetAttempts();
-      return false;
-    }
-    return true;
-  }
-
   getRemainingLockoutSeconds(): number {
     const state = this.state();
     if (!state.lockoutUntil) return 0;

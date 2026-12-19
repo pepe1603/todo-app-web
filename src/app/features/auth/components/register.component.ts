@@ -235,7 +235,6 @@ export class RegisterComponent {
   onSubmit() {
     this.loading = true;
     this.error = '';
-    console.log('Registrando usuario:', this.email);
 
     const data: RegisterRequest = {
       fullName: this.fullName,
@@ -245,7 +244,6 @@ export class RegisterComponent {
 
     this.authService.register(data).subscribe({
       next: (response) => {
-        console.log('Registro exitoso:', response);
         this.loading = false;
         this.step = 'otp';
         this.success = response.message;
@@ -253,7 +251,6 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.loading = false;
-        console.log('Error en registro:', err);
         if (err.status === 0) {
           this.error = 'No se puede conectar al servidor';
         } else if (err.error?.message) {
@@ -269,17 +266,14 @@ export class RegisterComponent {
   verifyOtp() {
     this.loading = true;
     this.error = '';
-    console.log('Verificando OTP para:', this.email);
 
     this.authService.verifyOtp({ email: this.email, otp: this.otp }).subscribe({
       next: (response) => {
-        console.log('OTP verificado:', response);
         this.loading = false;
         this.router.navigate(['/tasks']);
       },
       error: (err) => {
         this.loading = false;
-        console.log('Error en verificación:', err);
         if (err.status === 0) {
           this.error = 'No se puede conectar al servidor';
         } else if (err.error?.message) {
@@ -293,19 +287,16 @@ export class RegisterComponent {
   }
 
   resendOtp() {
-    console.log('Reenviando OTP a:', this.email);
     this.success = '';
     this.error = '';
 
     this.authService.resendOtp(this.email).subscribe({
       next: () => {
-        console.log('OTP reenviado');
         this.success = 'Código reenviado';
         this.startResendCountdown();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.log('Error al reenviar:', err);
         if (err.error?.message) {
           this.error = err.error.message;
         } else {
@@ -325,6 +316,7 @@ export class RegisterComponent {
         this.resendDisabled = false;
         clearInterval(interval);
       }
+      this.cdr.detectChanges();
     }, 1000);
   }
 }

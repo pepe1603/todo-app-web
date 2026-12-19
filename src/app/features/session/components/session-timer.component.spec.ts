@@ -67,4 +67,22 @@ describe('SessionTimerComponent', () => {
 
     expect(localStorage.getItem('token')).toBeNull();
   });
+
+  it('traps Tab / Shift+Tab inside the warning dialog', async () => {
+    const { el } = await render(90);
+    const dialog = el.querySelector('.dialog') as HTMLElement;
+    const [first, last] = Array.from(dialog.querySelectorAll('button')) as HTMLButtonElement[];
+    const press = (shiftKey: boolean) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+      dialog.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    };
+
+    last.focus();
+    expect(press(false)).toBe(true);
+    expect(document.activeElement).toBe(first);
+
+    expect(press(true)).toBe(true);
+    expect(document.activeElement).toBe(last);
+  });
 });

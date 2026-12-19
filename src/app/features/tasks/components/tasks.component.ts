@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, effect, inject, OnInit, ChangeDetectorRef, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { ICONS } from '../../../shared/icons';
@@ -180,7 +180,7 @@ import { SessionService } from '../../../core/services/session.service';
         <p>Cargando tus tareas...</p>
       </div>
 
-      <div *ngIf="error" class="error-banner">{{ error }}</div>
+      <div *ngIf="error" class="error-banner" role="alert">{{ error }}</div>
 
       <div class="tasks-list">
         <div
@@ -195,16 +195,16 @@ import { SessionService } from '../../../core/services/session.service';
               <button (click)="cancelEdit()" class="btn-close" aria-label="Cerrar"><lucide-angular [img]="icons.X" [size]="18"></lucide-angular></button>
             </div>
             <div class="form-group">
-              <label><lucide-angular [img]="icons.Type" [size]="16"></lucide-angular> Título</label>
-              <input type="text" [(ngModel)]="editTask.title" class="form-input" />
+              <label for="edit-title"><lucide-angular [img]="icons.Type" [size]="16"></lucide-angular> Título</label>
+              <input id="edit-title" type="text" [(ngModel)]="editTask.title" class="form-input" />
             </div>
             <div class="form-group">
-              <label><lucide-angular [img]="icons.FileText" [size]="16"></lucide-angular> Descripción</label>
-              <textarea [(ngModel)]="editTask.description" rows="2" class="form-input"></textarea>
+              <label for="edit-description"><lucide-angular [img]="icons.FileText" [size]="16"></lucide-angular> Descripción</label>
+              <textarea id="edit-description" [(ngModel)]="editTask.description" rows="2" class="form-input"></textarea>
             </div>
             <div class="form-group">
-              <label><lucide-angular [img]="icons.Calendar" [size]="16"></lucide-angular> Fecha límite</label>
-              <input type="datetime-local" [(ngModel)]="editTask.dueDate" class="form-input" />
+              <label for="edit-dueDate"><lucide-angular [img]="icons.Calendar" [size]="16"></lucide-angular> Fecha límite</label>
+              <input id="edit-dueDate" type="datetime-local" [(ngModel)]="editTask.dueDate" class="form-input" />
             </div>
             <div *ngIf="editError" class="form-error">{{ editError }}</div>
             <div class="form-actions">
@@ -316,9 +316,9 @@ import { SessionService } from '../../../core/services/session.service';
       </div>
 
       <div *ngIf="showDeleteConfirm" class="modal-overlay">
-        <div class="modal-content">
+        <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
           <div class="modal-icon"><lucide-angular [img]="icons.Trash2" [size]="40"></lucide-angular></div>
-          <h3>Confirmar eliminación</h3>
+          <h3 id="delete-title">Confirmar eliminación</h3>
           <p>
             ¿Estás seguro de eliminar "<strong>{{ deleteTaskTitle }}</strong
             >"?
@@ -326,7 +326,7 @@ import { SessionService } from '../../../core/services/session.service';
           <p class="warning"><lucide-angular [img]="icons.TriangleAlert" [size]="16"></lucide-angular> Esta acción no se puede deshacer.</p>
           <div class="modal-actions">
             <button (click)="deleteTask()" class="btn-danger">Eliminar</button>
-            <button (click)="cancelDelete()" class="btn-cancel-modal">Cancelar</button>
+            <button #cancelDeleteBtn (click)="cancelDelete()" class="btn-cancel-modal">Cancelar</button>
           </div>
         </div>
       </div>
@@ -959,6 +959,12 @@ export class TasksComponent implements OnInit {
   private taskService = inject(TaskService);
   private cdr = inject(ChangeDetectorRef);
   private session = inject(SessionService);
+  private cancelDeleteBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelDeleteBtn');
+
+  constructor() {
+    // Foco inicial en Cancelar al abrir el modal de eliminación (opción segura).
+    effect(() => this.cancelDeleteBtn()?.nativeElement.focus());
+  }
 
   tasks: Task[] = [];
   stats: TaskStats | null = null;
@@ -1012,9 +1018,7 @@ export class TasksComponent implements OnInit {
         this.stats = data;
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.log('Error al cargar estadísticas:', err);
-      },
+      error: () => {},
     });
   }
 
@@ -1156,10 +1160,6 @@ export class TasksComponent implements OnInit {
   isOverdue(task: Task): boolean {
     if (!task.dueDate || task.status === 'COMPLETED') return false;
     return this.getDaysRemaining(task) < 0;
-  }
-
-  getDaysOverdue(task: Task): number {
-    return Math.abs(this.getDaysRemaining(task));
   }
 
   filterByStatus(status: 'ALL' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED') {

@@ -222,6 +222,7 @@ export class VerifyComponent implements OnInit, OnDestroy {
   resendDisabled = false;
   resendCountdown = 0;
   private resendInterval: any;
+  private redirectTimeout: any;
 
   ngOnInit() {
     const emailParam = this.route.snapshot.queryParams['email'];
@@ -272,7 +273,7 @@ export class VerifyComponent implements OnInit, OnDestroy {
       next: (response) => {
         this.loading = false;
         this.success = '¡Cuenta verificada! Redirigiendo...';
-        setTimeout(() => {
+        this.redirectTimeout = setTimeout(() => {
           this.router.navigate(['/tasks']);
         }, 1500);
         this.cdr.detectChanges();
@@ -317,12 +318,13 @@ export class VerifyComponent implements OnInit, OnDestroy {
       if (this.resendCountdown <= 0) {
         this.resendDisabled = false;
         clearInterval(this.resendInterval);
-        this.cdr.detectChanges();
       }
+      this.cdr.detectChanges();
     }, 1000);
   }
 
   ngOnDestroy() {
     if (this.resendInterval) clearInterval(this.resendInterval);
+    if (this.redirectTimeout) clearTimeout(this.redirectTimeout);
   }
 }
