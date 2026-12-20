@@ -23,10 +23,22 @@ import { SessionService } from '../../../core/services/session.service';
           <h1><lucide-angular [img]="icons.ClipboardList" [size]="28"></lucide-angular> Mis Tareas</h1>
         </div>
         <div class="header-actions">
-          <button (click)="logout()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar Sesión</button>
-          <button (click)="openLogoutAll()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar en todos los dispositivos</button>
+          <button (click)="openLogout()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar Sesión</button>
+          <button (click)="openLogoutAll()" class="btn-logout"><lucide-angular [img]="icons.MonitorSmartphone" [size]="18"></lucide-angular> Cerrar en todos los dispositivos</button>
         </div>
       </header>
+
+      <section class="welcome-banner" aria-label="Bienvenida">
+        <div class="welcome-avatar" aria-hidden="true">{{ initials }}</div>
+        <div class="welcome-text">
+          <h2>{{ userName ? '¡Bienvenido, ' + userName + '!' : '¡Bienvenido!' }}</h2>
+          <p class="welcome-meta">
+            <span *ngIf="userEmail">{{ userEmail }}</span>
+            <span class="welcome-date">{{ today }}</span>
+          </p>
+          <p *ngIf="stats" class="welcome-summary">{{ summary }}</p>
+        </div>
+      </section>
 
       <div *ngIf="stats" class="stats-section">
         <div class="stats-header">
@@ -334,12 +346,26 @@ import { SessionService } from '../../../core/services/session.service';
         </div>
       </div>
 
+      <div *ngIf="showLogout" class="modal-overlay">
+        <div class="modal-content modal-logout" role="alertdialog" aria-modal="true" aria-labelledby="logout-title"
+             aria-describedby="logout-desc" (keydown.escape)="closeLogout()">
+          <div class="modal-icon icon-info"><lucide-angular [img]="icons.LogOut" [size]="36"></lucide-angular></div>
+          <h3 id="logout-title">¿Cerrar sesión?</h3>
+          <p id="logout-desc">Saldrás de tu cuenta solo en este dispositivo. En los demás seguirás conectado.</p>
+          <div class="modal-actions">
+            <button (click)="confirmLogout()" class="btn-confirm">Cerrar sesión</button>
+            <button #cancelLogoutBtn (click)="closeLogout()" class="btn-cancel-modal">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
       <div *ngIf="showLogoutAll" class="modal-overlay">
-        <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="logout-all-title"
+        <div class="modal-content modal-logout-all" role="alertdialog" aria-modal="true" aria-labelledby="logout-all-title"
              aria-describedby="logout-all-desc" (keydown.escape)="closeLogoutAll()">
-          <div class="modal-icon"><lucide-angular [img]="icons.LogOut" [size]="40"></lucide-angular></div>
+          <div class="modal-icon icon-danger"><lucide-angular [img]="icons.MonitorSmartphone" [size]="36"></lucide-angular></div>
           <h3 id="logout-all-title">Cerrar sesión en todos los dispositivos</h3>
           <p id="logout-all-desc">Se cerrará tu sesión aquí y en cualquier otro dispositivo donde hayas iniciado sesión.</p>
+          <p class="warning"><lucide-angular [img]="icons.TriangleAlert" [size]="16"></lucide-angular> Tendrás que iniciar sesión de nuevo en cada uno.</p>
           <p *ngIf="session.logoutAllError()" class="warning" role="alert">{{ session.logoutAllError() }}</p>
           <div class="modal-actions">
             <button (click)="session.logoutAll()" [disabled]="session.loggingOutAll()" class="btn-danger">
@@ -1014,8 +1040,82 @@ import { SessionService } from '../../../core/services/session.service';
         }
       }
       .modal-icon {
-        font-size: 3rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 50%;
         margin-bottom: 1rem;
+      }
+      .modal-icon.icon-info {
+        background: #eef0fd;
+        color: var(--primary-dark);
+      }
+      .modal-icon.icon-danger {
+        background: #fdecea;
+        color: var(--danger-d);
+      }
+      .modal-logout {
+        border-top: 6px solid var(--primary);
+      }
+      .modal-logout-all {
+        border-top: 6px solid var(--danger-d);
+      }
+      .btn-confirm {
+        background: var(--primary-dark);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .welcome-banner {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.25rem;
+        background: #eef0fd;
+        border: 1px solid #dfe3fb;
+        border-radius: 14px;
+      }
+      .welcome-avatar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 50%;
+        background: var(--primary-dark);
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      .welcome-text {
+        min-width: 0;
+      }
+      .welcome-text h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: var(--dark);
+        overflow-wrap: anywhere;
+      }
+      .welcome-meta {
+        margin: 0.15rem 0 0 0;
+        font-size: 0.85rem;
+        color: var(--grey-d);
+        overflow-wrap: anywhere;
+      }
+      .welcome-meta span + span::before {
+        content: ' · ';
+      }
+      .welcome-summary {
+        margin: 0.4rem 0 0 0;
+        font-size: 0.9rem;
+        color: var(--dark);
       }
       .modal-content h3 {
         margin: 0 0 0.75rem 0;
@@ -1026,7 +1126,7 @@ import { SessionService } from '../../../core/services/session.service';
         margin: 0 0 0.5rem 0;
       }
       .modal-content .warning {
-        color: var(--danger);
+        color: var(--danger-d);
         font-size: 0.85rem;
       }
       .modal-actions {
@@ -1036,7 +1136,7 @@ import { SessionService } from '../../../core/services/session.service';
         justify-content: center;
       }
       .btn-danger {
-        background: var(--danger);
+        background: var(--danger-d);
         color: white;
         border: none;
         padding: 0.75rem 1.5rem;
@@ -1083,12 +1183,15 @@ export class TasksComponent implements OnInit {
   protected readonly session = inject(SessionService);
   private cancelDeleteBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelDeleteBtn');
   private cancelLogoutAllBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelLogoutAllBtn');
+  private cancelLogoutBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelLogoutBtn');
   showLogoutAll = false;
+  showLogout = false;
 
   constructor() {
     // Foco inicial en Cancelar al abrir el modal de eliminación (opción segura).
     effect(() => this.cancelDeleteBtn()?.nativeElement.focus());
     effect(() => this.cancelLogoutAllBtn()?.nativeElement.focus());
+    effect(() => this.cancelLogoutBtn()?.nativeElement.focus());
   }
 
   tasks: Task[] = [];
@@ -1307,6 +1410,38 @@ export class TasksComponent implements OnInit {
       CANCELLED: 'Cancelada',
     };
     return labels[status] || status;
+  }
+
+  /** Datos del banner de bienvenida (se guardan al iniciar sesión). */
+  userName = localStorage.getItem('userFullName') ?? '';
+  userEmail = localStorage.getItem('userEmail') ?? '';
+  today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  get initials(): string {
+    const parts = (this.userName || this.userEmail).trim().split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+
+  get summary(): string {
+    const s = this.stats;
+    if (!s || s.total === 0) return 'Aún no tienes tareas. ¡Crea la primera!';
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    const parts = [plural(s.pending, 'pendiente', 'pendientes'), plural(s.inProgress, 'en progreso', 'en progreso')];
+    if (s.overdue > 0) parts.push(plural(s.overdue, 'vencida', 'vencidas'));
+    return `Tienes ${parts.join(', ')}.`;
+  }
+
+  openLogout() {
+    this.showLogout = true;
+  }
+
+  closeLogout() {
+    this.showLogout = false;
+  }
+
+  confirmLogout() {
+    this.showLogout = false;
+    this.logout();
   }
 
   openLogoutAll() {

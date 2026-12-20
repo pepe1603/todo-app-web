@@ -2,13 +2,13 @@
 import {
   AlarmClock, ArrowLeft, ChevronDown, ChevronUp, Clock, Play, RotateCcw,
   BookOpen, Calendar, CalendarCheck, Check, ChartColumn, CircleCheck, CircleX, ClipboardList,
-  FileText, Folder, Inbox, KeyRound, Loader, Lock, LogOut, Mail, Pencil, Plus, RefreshCw,
+  FileText, Folder, Inbox, KeyRound, Loader, Lock, LogOut, Mail, MonitorSmartphone, Pencil, Plus, RefreshCw,
   Search, Sparkles, Trash2, TriangleAlert, Type, X,
 } from 'lucide-angular';
 
 export const ICONS = {
   AlarmClock, ArrowLeft, ChevronDown, ChevronUp, Clock, Play, RotateCcw,
   BookOpen, Calendar, CalendarCheck, Check, ChartColumn, CircleCheck, CircleX, ClipboardList,
-  FileText, Folder, Inbox, KeyRound, Loader, Lock, LogOut, Mail, Pencil, Plus, RefreshCw,
+  FileText, Folder, Inbox, KeyRound, Loader, Lock, LogOut, Mail, MonitorSmartphone, Pencil, Plus, RefreshCw,
   Search, Sparkles, Trash2, TriangleAlert, Type, X,
 };
