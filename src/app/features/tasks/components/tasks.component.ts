@@ -1052,6 +1052,26 @@ import { SessionService } from '../../../core/services/session.service';
         border-radius: 8px;
         cursor: pointer;
       }
+
+      textarea.form-input {
+        resize: vertical;
+      }
+      @media (max-width: 600px) {
+        .tasks-container {
+          padding: 1rem;
+        }
+        .form-card {
+          padding: 1rem;
+        }
+        .form-actions {
+          flex-direction: column;
+        }
+        .form-actions .btn-primary,
+        .form-actions .btn-secondary {
+          width: 100%;
+          min-height: 2.75rem;
+        }
+      }
     `,
   ],
 })

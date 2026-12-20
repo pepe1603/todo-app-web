@@ -200,6 +200,16 @@ import { CodeBoxesComponent } from '../../../shared/code-boxes.component';
         color: #666;
         margin-bottom: 1rem;
       }
+
+      @media (max-width: 480px) {
+        .auth-card {
+          padding: 1.5rem 1.25rem;
+        }
+        h2 {
+          font-size: 1.4rem;
+          margin-bottom: 1.25rem;
+        }
+      }
     `,
   ],
 })

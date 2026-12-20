@@ -186,6 +186,16 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
         font-size: 1rem;
         cursor: pointer;
       }
+
+      @media (max-width: 480px) {
+        .auth-card {
+          padding: 1.5rem 1.25rem;
+        }
+        h2 {
+          font-size: 1.4rem;
+          margin-bottom: 1.25rem;
+        }
+      }
     `,
   ],
 })
