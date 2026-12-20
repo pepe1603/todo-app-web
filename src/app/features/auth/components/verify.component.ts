@@ -5,11 +5,12 @@ import { ICONS } from '../../../shared/icons';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { CodeInputDirective } from '../../../shared/code-input.directive';
 
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeInputDirective],
   template: `
     <div class="verify-container">
       <div class="verify-card">
@@ -59,13 +60,16 @@ import { AuthService } from '../../../core/services/auth.service';
                   [(ngModel)]="otp"
                   name="otp"
                   required
-                  maxlength="6"
+                  appCode="digits"
+                  [codeLength]="6"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
                   placeholder="Ingresa los 6 dígitos"
                   class="otp-input"
                 />
               </div>
 
-              <button type="submit" [disabled]="loading" class="btn-primary">
+              <button type="submit" [disabled]="loading || otp.length !== 6" class="btn-primary">
                 {{ loading ? 'Verificando...' : 'Verificar Cuenta' }}
               </button>
             </form>

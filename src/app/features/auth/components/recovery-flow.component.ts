@@ -6,11 +6,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { RecoveryFlowService } from '../../../core/services/recovery-flow.service';
+import { CodeInputDirective } from '../../../shared/code-input.directive';
 
 @Component({
   selector: 'app-recovery-flow',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeInputDirective],
   template: `
     <div class="auth-container">
       <div class="auth-card">
@@ -82,10 +83,13 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
                 [(ngModel)]="token"
                 name="token"
                 required
-                maxlength="8"
+                appCode="alnum"
+                [codeLength]="8"
+                autocomplete="one-time-code"
+                autocapitalize="characters"
+                spellcheck="false"
                 placeholder="Ej: AB12CD34"
                 class="form-input code-input"
-                autocomplete="off"
               />
             </div>
 
