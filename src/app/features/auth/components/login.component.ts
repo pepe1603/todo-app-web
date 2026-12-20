@@ -43,6 +43,8 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
           </button>
         </form>
 
+        <p class="mail-note">Por tu seguridad, te avisaremos por correo cuando inicies o cierres sesión en tu cuenta.</p>
+
         <p class="auth-link">¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a></p>
         <p class="auth-link"><a routerLink="/auth/recovery">¿Olvidaste tu contraseña?</a></p>
 
@@ -132,6 +134,13 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
       .auth-link a {
         color: #5568d3;
         text-decoration: none;
+      }
+
+      .mail-note {
+        margin-top: 1rem;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #666;
       }
 
       .notice-message {
