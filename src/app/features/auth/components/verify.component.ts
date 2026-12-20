@@ -143,7 +143,7 @@ import { AuthService } from '../../../core/services/auth.service';
       .btn-primary {
         width: 100%;
         padding: 0.75rem;
-        background: #667eea;
+        background: #5568d3;
         color: white;
         border: none;
         border-radius: 5px;
@@ -159,7 +159,7 @@ import { AuthService } from '../../../core/services/auth.service';
       .btn-link {
         background: none;
         border: none;
-        color: #667eea;
+        color: #5568d3;
         cursor: pointer;
         margin-top: 1rem;
         display: block;
@@ -174,7 +174,7 @@ import { AuthService } from '../../../core/services/auth.service';
       }
 
       .error-message {
-        color: red;
+        color: #b91c1c;
         margin-top: 1rem;
         padding: 0.5rem;
         background: #fee;
@@ -197,7 +197,7 @@ import { AuthService } from '../../../core/services/auth.service';
       }
 
       .auth-link a {
-        color: #667eea;
+        color: #5568d3;
         text-decoration: none;
       }
     `,

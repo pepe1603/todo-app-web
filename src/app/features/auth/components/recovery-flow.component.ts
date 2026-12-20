@@ -213,7 +213,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
         height: 28px;
         border-radius: 50%;
         background: #ddd;
-        color: #666;
+        color: #555;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -223,22 +223,22 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       }
 
       .step.active .step-number {
-        background: #667eea;
+        background: #5568d3;
         color: white;
       }
 
       .step.completed .step-number {
-        background: #27ae60;
+        background: #1e8449;
         color: white;
       }
 
       .step-label {
         font-size: 0.65rem;
-        color: #999;
+        color: #666;
       }
 
       .step.active .step-label {
-        color: #667eea;
+        color: #5568d3;
       }
 
       .step-line {
@@ -308,7 +308,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
       .lockout-message {
         text-align: center;
-        color: #e74c3c;
+        color: #c0392b;
         padding: 1rem;
         background: #fee;
         border-radius: 8px;
@@ -318,7 +318,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       .btn-primary {
         width: 100%;
         padding: 0.75rem;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #5568d3 0%, #764ba2 100%);
         color: white;
         border: none;
         border-radius: 8px;
@@ -340,7 +340,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       .btn-resend {
         background: none;
         border: none;
-        color: #667eea;
+        color: #5568d3;
         cursor: pointer;
         font-size: 0.9rem;
         text-decoration: underline;
@@ -353,7 +353,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       }
 
       .error-message {
-        color: #e74c3c;
+        color: #b91c1c;
         margin-top: 1rem;
         padding: 0.75rem;
         background: #fee;
@@ -362,7 +362,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       }
 
       .success-message {
-        color: #27ae60;
+        color: #1e8449;
         margin-top: 1rem;
         padding: 0.75rem;
         background: #efe;
@@ -378,7 +378,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
 
       .success-text {
         text-align: center;
-        color: #27ae60;
+        color: #1e8449;
         font-weight: 500;
         margin-bottom: 1rem;
       }
@@ -397,7 +397,7 @@ import { RecoveryFlowService } from '../../../core/services/recovery-flow.servic
       }
 
       .auth-link a {
-        color: #667eea;
+        color: #5568d3;
         text-decoration: none;
       }
     `,
