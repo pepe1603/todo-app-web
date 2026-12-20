@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, RegisterRequest } from '../../../core/services/auth.service';
+import { CodeBoxesComponent } from '../../../shared/code-boxes.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CodeBoxesComponent],
   template: `
     <div class="auth-container">
       <div class="auth-card">
@@ -67,20 +68,11 @@ import { AuthService, RegisterRequest } from '../../../core/services/auth.servic
 
           <form (ngSubmit)="verifyOtp()">
             <div class="form-group">
-              <label for="otp">Código OTP</label>
-              <input
-                type="text"
-                id="otp"
-                [(ngModel)]="otp"
-                name="otp"
-                required
-                maxlength="6"
-                placeholder="Ingresa los 6 dígitos"
-                class="otp-input"
-              />
+              <label>Código OTP</label>
+              <app-code-boxes [length]="6" kind="digits" label="Dígito del código" [(value)]="otp" (completed)="submitBtn.focus()" />
             </div>
 
-            <button type="submit" [disabled]="loading" class="btn-primary">
+            <button #submitBtn type="submit" [disabled]="loading || otp.length !== 6" class="btn-primary">
               {{ loading ? 'Verificando...' : 'Verificar' }}
             </button>
           </form>
@@ -146,11 +138,6 @@ import { AuthService, RegisterRequest } from '../../../core/services/auth.servic
         border-color: #667eea;
       }
 
-      .otp-input {
-        text-align: center;
-        font-size: 1.5rem;
-        letter-spacing: 0.5rem;
-      }
 
       .btn-primary {
         width: 100%;
