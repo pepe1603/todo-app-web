@@ -78,6 +78,11 @@ export class AuthService {
     clearStoredSession();
   }
 
+  /** Cierra la sesión en todos los dispositivos: el servidor revoca todos los tokens del usuario. */
+  logoutAll(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/logout-all`, {}).pipe(tap(() => clearStoredSession()));
+  }
+
   getToken(): string | null {
     return localStorage.getItem('token');
   }

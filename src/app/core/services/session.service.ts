@@ -24,6 +24,8 @@ export class SessionService {
   });
   readonly renewing = signal(false);
   readonly renewError = signal('');
+  readonly loggingOutAll = signal(false);
+  readonly logoutAllError = signal('');
 
   constructor() {
     // `storage` solo se dispara en las OTRAS pestañas: cierre de sesión o renovación hechos allí.
@@ -71,6 +73,28 @@ export class SessionService {
     this.auth.logout();
     this.remainingSeconds.set(null);
     this.router.navigate(['/auth/login']);
+  }
+
+  /** Cierra la sesión en todos los dispositivos. Si falla, la sesión local se mantiene y se muestra el motivo. */
+  logoutAll(): void {
+    if (this.loggingOutAll()) return;
+    this.loggingOutAll.set(true);
+    this.logoutAllError.set('');
+    this.auth.logoutAll().subscribe({
+      next: () => {
+        this.loggingOutAll.set(false);
+        this.remainingSeconds.set(null);
+        this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        this.loggingOutAll.set(false);
+        this.logoutAllError.set(
+          err.status === 429
+            ? 'Demasiados intentos. Espera un rato e inténtalo de nuevo.'
+            : 'No se pudo cerrar la sesión en todos los dispositivos. Inténtalo de nuevo.',
+        );
+      },
+    });
   }
 
   private tick(): void {

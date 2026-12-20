@@ -60,4 +60,34 @@ describe('SessionService (cross-tab logout)', () => {
     expect(localStorage.getItem('token')).toBeNull();
     expect(router.url).toBe('/auth/login');
   });
+
+  it('logoutAll clears the session and goes to the login', async () => {
+    localStorage.setItem('token', 'abc');
+    await router.navigateByUrl('/tasks');
+    TestBed.inject(SessionService).logoutAll();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/api/auth/logout-all'))
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((r) => setTimeout(r));
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(router.url).toBe('/auth/login');
+  });
+
+  it('logoutAll keeps the session and shows the reason when the server answers 429', async () => {
+    localStorage.setItem('token', 'abc');
+    await router.navigateByUrl('/tasks');
+    const session = TestBed.inject(SessionService);
+    session.logoutAll();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/api/auth/logout-all'))
+      .flush({ message: 'x' }, { status: 429, statusText: 'Too Many Requests' });
+
+    expect(localStorage.getItem('token')).toBe('abc');
+    expect(router.url).toBe('/tasks');
+    expect(session.logoutAllError()).toContain('Demasiados intentos');
+    expect(session.loggingOutAll()).toBe(false);
+  });
 });

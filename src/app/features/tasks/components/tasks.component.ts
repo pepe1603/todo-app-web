@@ -22,7 +22,10 @@ import { SessionService } from '../../../core/services/session.service';
         <div class="header-left">
           <h1><lucide-angular [img]="icons.ClipboardList" [size]="28"></lucide-angular> Mis Tareas</h1>
         </div>
-        <button (click)="logout()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar Sesión</button>
+        <div class="header-actions">
+          <button (click)="logout()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar Sesión</button>
+          <button (click)="openLogoutAll()" class="btn-logout"><lucide-angular [img]="icons.LogOut" [size]="18"></lucide-angular> Cerrar en todos los dispositivos</button>
+        </div>
       </header>
 
       <div *ngIf="stats" class="stats-section">
@@ -330,6 +333,22 @@ import { SessionService } from '../../../core/services/session.service';
           </div>
         </div>
       </div>
+
+      <div *ngIf="showLogoutAll" class="modal-overlay">
+        <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="logout-all-title"
+             aria-describedby="logout-all-desc" (keydown.escape)="closeLogoutAll()">
+          <div class="modal-icon"><lucide-angular [img]="icons.LogOut" [size]="40"></lucide-angular></div>
+          <h3 id="logout-all-title">Cerrar sesión en todos los dispositivos</h3>
+          <p id="logout-all-desc">Se cerrará tu sesión aquí y en cualquier otro dispositivo donde hayas iniciado sesión.</p>
+          <p *ngIf="session.logoutAllError()" class="warning" role="alert">{{ session.logoutAllError() }}</p>
+          <div class="modal-actions">
+            <button (click)="session.logoutAll()" [disabled]="session.loggingOutAll()" class="btn-danger">
+              {{ session.loggingOutAll() ? 'Cerrando…' : 'Cerrar en todos' }}
+            </button>
+            <button #cancelLogoutAllBtn (click)="closeLogoutAll()" class="btn-cancel-modal">Cancelar</button>
+          </div>
+        </div>
+      </div>
     </div>
   `,
   styles: [
@@ -369,6 +388,11 @@ import { SessionService } from '../../../core/services/session.service';
       .app-header h1 {
         margin: 0;
         font-size: 1.5rem;
+      }
+      .header-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
       }
       .btn-logout {
         background: rgba(255, 255, 255, 0.2);
@@ -958,12 +982,15 @@ export class TasksComponent implements OnInit {
 
   private taskService = inject(TaskService);
   private cdr = inject(ChangeDetectorRef);
-  private session = inject(SessionService);
+  protected readonly session = inject(SessionService);
   private cancelDeleteBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelDeleteBtn');
+  private cancelLogoutAllBtn = viewChild<ElementRef<HTMLButtonElement>>('cancelLogoutAllBtn');
+  showLogoutAll = false;
 
   constructor() {
     // Foco inicial en Cancelar al abrir el modal de eliminación (opción segura).
     effect(() => this.cancelDeleteBtn()?.nativeElement.focus());
+    effect(() => this.cancelLogoutAllBtn()?.nativeElement.focus());
   }
 
   tasks: Task[] = [];
@@ -1182,6 +1209,15 @@ export class TasksComponent implements OnInit {
       CANCELLED: 'Cancelada',
     };
     return labels[status] || status;
+  }
+
+  openLogoutAll() {
+    this.session.logoutAllError.set('');
+    this.showLogoutAll = true;
+  }
+
+  closeLogoutAll() {
+    if (!this.session.loggingOutAll()) this.showLogoutAll = false;
   }
 
   logout() {
