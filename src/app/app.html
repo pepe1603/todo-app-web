@@ -1,2 +1,4 @@
-<router-outlet />
+<!-- inert: con la app en pausa (abierta en otra ventana) nada de lo de atrás recibe foco ni clics -->
+<div [attr.inert]="tabs.blocked() ? '' : null"><router-outlet /></div>
 <app-session-timer />
+<app-single-tab-guard />
