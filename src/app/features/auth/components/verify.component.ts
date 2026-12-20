@@ -5,12 +5,12 @@ import { ICONS } from '../../../shared/icons';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { CodeInputDirective } from '../../../shared/code-input.directive';
+import { CodeBoxesComponent } from '../../../shared/code-boxes.component';
 
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeInputDirective],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeBoxesComponent],
   template: `
     <div class="verify-container">
       <div class="verify-card">
@@ -53,23 +53,11 @@ import { CodeInputDirective } from '../../../shared/code-input.directive';
           <div *ngIf="codeSent" class="verify-section">
             <form (ngSubmit)="verifyOtp()">
               <div class="form-group">
-                <label for="otp">Código OTP</label>
-                <input
-                  type="text"
-                  id="otp"
-                  [(ngModel)]="otp"
-                  name="otp"
-                  required
-                  appCode="digits"
-                  [codeLength]="6"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                  placeholder="Ingresa los 6 dígitos"
-                  class="otp-input"
-                />
+                <label>Código OTP</label>
+                <app-code-boxes [length]="6" kind="digits" label="Dígito del código" [(value)]="otp" (completed)="submitBtn.focus()" />
               </div>
 
-              <button type="submit" [disabled]="loading || otp.length !== 6" class="btn-primary">
+              <button #submitBtn type="submit" [disabled]="loading || otp.length !== 6" class="btn-primary">
                 {{ loading ? 'Verificando...' : 'Verificar Cuenta' }}
               </button>
             </form>
@@ -138,11 +126,6 @@ import { CodeInputDirective } from '../../../shared/code-input.directive';
         border-color: #667eea;
       }
 
-      .otp-input {
-        text-align: center;
-        font-size: 1.5rem;
-        letter-spacing: 0.5rem;
-      }
 
       .btn-primary {
         width: 100%;

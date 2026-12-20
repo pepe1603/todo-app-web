@@ -6,12 +6,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { RecoveryFlowService } from '../../../core/services/recovery-flow.service';
-import { CodeInputDirective } from '../../../shared/code-input.directive';
+import { CodeBoxesComponent } from '../../../shared/code-boxes.component';
 
 @Component({
   selector: 'app-recovery-flow',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeInputDirective],
+  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, CodeBoxesComponent],
   template: `
     <div class="auth-container">
       <div class="auth-card">
@@ -76,26 +76,13 @@ import { CodeInputDirective } from '../../../shared/code-input.directive';
 
           <form *ngIf="!locked" (ngSubmit)="verifyCode()">
             <div class="form-group">
-              <label for="token">Código de verificación</label>
-              <input
-                type="text"
-                id="token"
-                [(ngModel)]="token"
-                name="token"
-                required
-                appCode="alnum"
-                [codeLength]="8"
-                autocomplete="one-time-code"
-                autocapitalize="characters"
-                spellcheck="false"
-                placeholder="Ej: AB12CD34"
-                class="form-input code-input"
-              />
+              <label>Código de verificación</label>
+              <app-code-boxes [length]="8" kind="alnum" label="Carácter del código" [(value)]="token" (completed)="verifyBtn.focus()" />
             </div>
 
             <div class="attempts-info">Intentos: {{ attempts }}/{{ maxAttempts }}</div>
 
-            <button type="submit" [disabled]="loading || token.length !== 8" class="btn-primary">
+            <button #verifyBtn type="submit" [disabled]="loading || token.length !== 8" class="btn-primary">
               {{ loading ? 'Verificando...' : 'Verificar Código' }}
             </button>
           </form>
@@ -296,12 +283,6 @@ import { CodeInputDirective } from '../../../shared/code-input.directive';
         border-color: #667eea;
       }
 
-      .code-input {
-        text-align: center;
-        letter-spacing: 0.3rem;
-        font-size: 1.2rem;
-        text-transform: uppercase;
-      }
 
       .attempts-info {
         text-align: center;
