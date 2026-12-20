@@ -130,7 +130,7 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
       }
 
       .auth-link a {
-        color: #667eea;
+        color: #5568d3;
         text-decoration: none;
       }
 
