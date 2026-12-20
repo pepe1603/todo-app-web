@@ -49,8 +49,9 @@ export class SingleTabService implements OnDestroy {
     if (m.id === this.id) return;
     if (m.type === 'hello') {
       if (this.state === 'active') this.send('active');
-      // Dos pestañas que se abren a la vez: gana la de id menor, la otra se bloquea.
-      else if (this.state === 'checking' && m.id < this.id) this.lostTie = true;
+      // Dos pestañas que se abren a la vez: gana la de id menor, la otra se bloquea. Quien gana avisa
+      // con 'active' porque el hello de la otra pudo salir antes de que este canal existiera.
+      else if (this.state === 'checking') m.id < this.id ? (this.lostTie = true) : this.send('active');
     } else if (m.type === 'active' && this.state === 'checking') {
       this.block();
     } else if (m.type === 'takeover' && this.state !== 'blocked') {

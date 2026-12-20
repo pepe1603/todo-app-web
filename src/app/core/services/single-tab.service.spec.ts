@@ -40,10 +40,13 @@ describe('SingleTabService (una sola ventana)', () => {
     expect(a.blocked()).toBe(true);
   });
 
-  it('two windows opened at the same time never leave both active', async () => {
-    const a = open();
-    const b = open();
-    await wait();
-    expect([a.blocked(), b.blocked()].filter(Boolean).length).toBe(1);
-  });
+  it('two windows opened at the same time never leave both active (30 random pairs)', async () => {
+    for (let i = 0; i < 30; i++) {
+      const a = open();
+      const b = open();
+      await wait(350);
+      expect([a.blocked(), b.blocked()].filter(Boolean).length).toBe(1);
+      tabs.splice(0).forEach((t) => t.ngOnDestroy());
+    }
+  }, 30000);
 });
