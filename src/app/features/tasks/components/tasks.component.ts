@@ -364,6 +364,12 @@ import { SessionService } from '../../../core/services/session.service';
         --grey: #95a5a6;
         --dark: #2c3e50;
         --light: #ecf0f1;
+        /* Variantes oscuras: texto blanco y badges con contraste AA */
+        --info-d: #2b7bb9;
+        --success-d: #1a7a43;
+        --warning-d: #946200;
+        --grey-d: #5f6b7a;
+        --danger-d: #c0392b;
         --bg: #f5f7fa;
         --card-bg: #ffffff;
         display: block;
@@ -446,55 +452,83 @@ import { SessionService } from '../../../core/services/session.service';
       }
       .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
         gap: 0.75rem;
         margin-bottom: 1rem;
       }
       .stat-card {
+        --c: var(--primary-dark);
+        display: grid;
+        grid-template-areas: 'icon' 'value' 'label';
+        justify-items: center;
+        row-gap: 0.2rem;
         background: var(--bg);
-        padding: 1rem;
-        border-radius: 10px;
+        padding: 1rem 0.5rem;
+        border: 1px solid #e6eaf0;
+        border-radius: 12px;
         text-align: center;
-        transition: transform 0.2s;
+        transition: transform 0.2s, box-shadow 0.2s;
       }
       .stat-card:hover {
         transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
       }
       .stat-card .stat-icon {
+        grid-area: icon;
         display: flex;
+        align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
-        margin-bottom: 0.25rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 14%, white);
       }
       .stat-card .stat-value {
-        display: block;
-        font-size: 1.75rem;
+        grid-area: value;
+        font-size: 1.6rem;
         font-weight: 700;
+        line-height: 1.1;
         color: var(--dark);
       }
       .stat-card .stat-label {
-        display: block;
-        font-size: 0.75rem;
-        color: var(--grey);
-        margin-top: 0.25rem;
+        grid-area: label;
+        font-size: 0.78rem;
+        color: var(--grey-d);
       }
       .stat-card.total {
-        border-left: 3px solid var(--primary);
+        --c: var(--primary-dark);
       }
       .stat-card.pending {
-        border-left: 3px solid var(--warning);
+        --c: var(--warning-d);
       }
       .stat-card.in-progress {
-        border-left: 3px solid var(--info);
+        --c: var(--info-d);
       }
       .stat-card.completed {
-        border-left: 3px solid var(--success);
+        --c: var(--success-d);
       }
       .stat-card.cancelled {
-        border-left: 3px solid var(--grey);
+        --c: var(--grey-d);
       }
       .stat-card.overdue {
-        border-left: 3px solid var(--danger);
+        --c: var(--danger-d);
+      }
+      @media (max-width: 600px) {
+        .stats-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.5rem;
+        }
+        .stat-card {
+          padding: 0.65rem 0.25rem;
+        }
+        .stat-card .stat-icon {
+          width: 2.1rem;
+          height: 2.1rem;
+        }
+        .stat-card .stat-label {
+          font-size: 0.7rem;
+        }
       }
       .progress-container {
         margin-top: 0.5rem;
@@ -703,23 +737,29 @@ import { SessionService } from '../../../core/services/session.service';
       }
       .task-card {
         background: var(--card-bg);
-        border-radius: 12px;
-        padding: 1.25rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        transition: all 0.2s;
+        border-radius: 14px;
+        padding: 1.25rem 1.25rem 1rem;
+        border: 1px solid #edf0f4;
         border-left: 4px solid var(--primary);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+        transition: box-shadow 0.2s, transform 0.2s;
       }
       .task-card:hover {
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 6px 18px rgba(16, 24, 40, 0.1);
         transform: translateY(-1px);
       }
       .task-card.completed {
         border-left-color: var(--success);
-        opacity: 0.85;
       }
       .task-card.cancelled {
         border-left-color: var(--grey);
-        opacity: 0.7;
+      }
+      .task-card.completed .task-title {
+        color: var(--grey-d);
+        text-decoration: line-through;
+      }
+      .task-card.cancelled .task-title {
+        color: var(--grey-d);
       }
       .task-content {
         animation: fadeIn 0.3s ease;
@@ -752,24 +792,27 @@ import { SessionService } from '../../../core/services/session.service';
       }
       .status-pending {
         background: #fef5e7;
-        color: var(--warning);
+        color: var(--warning-d);
       }
       .status-in_progress {
         background: #ebf5fb;
-        color: var(--info);
+        color: #1f6391;
       }
       .status-completed {
         background: #e8f8f0;
-        color: var(--success);
+        color: var(--success-d);
       }
       .status-cancelled {
         background: #f4f4f4;
-        color: var(--grey);
+        color: var(--grey-d);
       }
       .task-title {
         margin: 0;
         color: var(--dark);
         font-size: 1.1rem;
+        font-weight: 650;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
       }
       .task-actions-header {
         display: flex;
@@ -780,18 +823,21 @@ import { SessionService } from '../../../core/services/session.service';
         border: none;
         cursor: pointer;
         font-size: 1.1rem;
-        padding: 0.25rem;
-        opacity: 0.6;
-        transition: opacity 0.2s;
+        padding: 0.4rem;
+        border-radius: 8px;
+        color: var(--grey-d);
+        transition: background 0.2s, color 0.2s;
       }
       .btn-icon:hover {
-        opacity: 1;
+        background: var(--bg);
+        color: var(--dark);
       }
       .task-description {
-        color: #666;
+        color: #4b5563;
         margin: 0 0 0.75rem 0;
         font-size: 0.95rem;
-        line-height: 1.5;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
       }
       .task-meta {
         display: flex;
@@ -802,24 +848,28 @@ import { SessionService } from '../../../core/services/session.service';
       .meta-item {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        color: #888;
-        font-size: 0.85rem;
+        gap: 0.4rem;
+        color: var(--grey-d);
+        background: var(--bg);
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
       }
       .meta-item.overdue {
-        color: var(--danger);
+        color: var(--danger-d);
+        background: #fdecea;
       }
       .overdue-badge {
-        background: var(--danger);
+        background: var(--danger-d);
         color: white;
-        padding: 0.1rem 0.4rem;
+        padding: 0.1rem 0.45rem;
         border-radius: 10px;
         font-size: 0.7rem;
       }
       .days-badge {
-        background: var(--success);
+        background: var(--success-d);
         color: white;
-        padding: 0.1rem 0.4rem;
+        padding: 0.1rem 0.45rem;
         border-radius: 10px;
         font-size: 0.7rem;
       }
@@ -830,42 +880,58 @@ import { SessionService } from '../../../core/services/session.service';
         margin-bottom: 0.75rem;
       }
       .btn-action {
-        padding: 0.35rem 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2.25rem;
+        padding: 0.4rem 0.85rem;
         border: none;
-        border-radius: 6px;
+        border-radius: 8px;
         cursor: pointer;
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         color: white;
-        transition: all 0.2s;
+        transition: opacity 0.2s, transform 0.2s;
       }
       .btn-action:hover {
         opacity: 0.9;
         transform: scale(1.02);
       }
       .btn-start {
-        background: var(--info);
+        background: var(--info-d);
       }
       .btn-complete {
-        background: var(--success);
+        background: var(--success-d);
       }
       .btn-cancel-action {
-        background: var(--grey);
+        background: var(--grey-d);
       }
       .btn-reopen {
-        background: var(--warning);
+        background: var(--warning-d);
       }
       .btn-delete {
-        background: var(--danger);
+        background: var(--danger-d);
         margin-left: auto;
+      }
+      @media (max-width: 600px) {
+        .task-card {
+          padding: 1rem;
+        }
+        .btn-action {
+          flex: 1 1 auto;
+          justify-content: center;
+        }
+        .btn-delete {
+          flex: 0 0 auto;
+        }
       }
       .btn-details {
         background: none;
         border: none;
-        color: var(--primary);
+        color: var(--primary-dark);
         cursor: pointer;
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         text-decoration: underline;
-        padding: 0;
+        padding: 0.25rem 0;
       }
       .task-details {
         background: #f8f9fa;
@@ -886,7 +952,7 @@ import { SessionService } from '../../../core/services/session.service';
       }
       .detail-label {
         font-size: 0.75rem;
-        color: var(--grey);
+        color: var(--grey-d);
       }
       .detail-value {
         font-size: 0.9rem;
