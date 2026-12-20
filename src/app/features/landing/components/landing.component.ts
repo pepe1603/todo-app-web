@@ -67,7 +67,7 @@ import { SessionService } from '../../../core/services/session.service';
         flex-direction: column;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: #fff;
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-family: var(--font-sans);
       }
 
       .topbar {

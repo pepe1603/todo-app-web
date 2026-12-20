@@ -53,7 +53,7 @@ import { SessionService } from '../../../core/services/session.service';
         color: #333;
         border-radius: 999px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-        font: 0.9rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font: 0.9rem var(--font-sans);
       }
 
       .chip strong {
@@ -100,7 +100,7 @@ import { SessionService } from '../../../core/services/session.service';
         color: #333;
         border-radius: 12px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-family: var(--font-sans);
       }
 
       .dialog h2 {
