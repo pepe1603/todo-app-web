@@ -67,6 +67,8 @@ import { AuthService, LoginRequest } from '../../../core/services/auth.service';
         justify-content: center;
         align-items: center;
         min-height: 100vh;
+        min-height: 100dvh;
+        padding: 1rem;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       }
 

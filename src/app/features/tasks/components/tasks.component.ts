@@ -374,9 +374,12 @@ import { SessionService } from '../../../core/services/session.service';
         margin: 0 auto;
         background: var(--bg);
         min-height: 100vh;
+        padding-bottom: 4.5rem; /* el chip de sesión es fijo y taparía lo último */
       }
       .app-header {
         display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 1.5rem;
@@ -405,6 +408,15 @@ import { SessionService } from '../../../core/services/session.service';
       }
       .btn-logout:hover {
         background: rgba(255, 255, 255, 0.3);
+      }
+      @media (max-width: 600px) {
+        .header-actions {
+          width: 100%;
+        }
+        .header-actions .btn-logout {
+          flex: 1 1 auto;
+          text-align: center;
+        }
       }
       .stats-section {
         background: var(--card-bg);

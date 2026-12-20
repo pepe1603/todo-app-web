@@ -62,6 +62,7 @@ import { SessionService } from '../../../core/services/session.service';
     `
       .landing {
         min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
